@@ -5,3 +5,7 @@ android/app/src/main/assets/
 *.p12
 *.jks
 local.properties
+*.keystore
+*.idsig
+*store-password*
+*Assinatura_Permanente_PRIVADO*

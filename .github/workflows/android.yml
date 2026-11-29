@@ -29,25 +29,11 @@ jobs:
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           gradle -p android :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
           cp android/app/build/outputs/apk/release/app-release-unsigned.apk CarBook_REV007-unsigned.apk
-      - name: Sign with permanent key when configured
+      - name: Sign and verify with mandatory permanent key
         env:
           CARBOOK_KEYSTORE_BASE64: ${{ secrets.CARBOOK_KEYSTORE_BASE64 }}
           CARBOOK_STORE_PASSWORD: ${{ secrets.CARBOOK_STORE_PASSWORD }}
-        run: |
-          if [ -n "$CARBOOK_KEYSTORE_BASE64" ]; then
-            printf '%s' "$CARBOOK_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/carbook-release.p12"
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$RUNNER_TEMP/carbook-release.p12" --ks-key-alias carbook --ks-pass env:CARBOOK_STORE_PASSWORD --out CarBook_REV007.apk CarBook_REV007-unsigned.apk
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs CarBook_REV007.apk
-            rm "$RUNNER_TEMP/carbook-release.p12"
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CarBook_REV007-build
-          path: |
-            CarBook_REV007*.apk
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/apk/androidTest/debug/*.apk
-          if-no-files-found: error
+        run: bash tools/sign_release.sh CarBook_REV007-unsigned.apk CarBook_REV007.apk
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -61,3 +47,11 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash tools/test_android.sh
+      - name: Publish verified signed APK only
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarBook_REV007-signed
+          path: |
+            CarBook_REV007.apk
+            CarBook_REV007.apk.sha256
+          if-no-files-found: error
