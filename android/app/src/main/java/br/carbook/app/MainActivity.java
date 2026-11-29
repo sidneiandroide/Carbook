@@ -59,6 +59,15 @@ public class MainActivity extends Activity {
     }
 
     public class BackupBridge {
+        @JavascriptInterface public String loadState() {
+            return getSharedPreferences("carbook-data", MODE_PRIVATE).getString("motorlife001", "");
+        }
+        @JavascriptInterface public boolean saveState(String json) {
+            if (json == null || json.length() > 8 * 1024 * 1024) return false;
+            // Synchronous disk commit protects even an immediate process stop/update.
+            return getSharedPreferences("carbook-data", MODE_PRIVATE).edit().putString("motorlife001", json).commit();
+        }
+
         @JavascriptInterface public void exportBackup(String json) {
             if (json == null || json.length() > 8 * 1024 * 1024) return;
             runOnUiThread(() -> {

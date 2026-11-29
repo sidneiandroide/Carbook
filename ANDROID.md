@@ -1,6 +1,6 @@
 # CarBook REV006 Android Edition
 
-Native Android WebView application with the existing REV006 design and embedded assets. Package ID remains `br.carbook.app`, local origin remains `file:///android_asset/index.html`, and storage key remains `motorlife001`. Never clear app data during updates. Install updates over the existing app, without uninstalling. Browser/HTML data is separate: export JSON in the old HTML and import it in the Android app.
+Native Android WebView application with the existing REV006 design and embedded assets. Package ID remains `br.carbook.app`, local origin remains `file:///android_asset/index.html`, and storage key remains `motorlife001`. Android saves each change synchronously to private SharedPreferences (carbook-data / motorlife001), keeping localStorage as a compatibility mirror. Native state takes precedence on startup. Never clear app data during updates. Install updates over the existing app, without uninstalling. Browser/HTML data is separate: export JSON in the old HTML and import it in the Android app.
 
 `python3 tools/prepare_assets.py` preserves the source HTML and adds the native backup export bridge only to the packaged asset. Android document pickers support photos and JSON import/export. The native application runs offline, without an address bar, and uses portrait orientation with system insets.
 
