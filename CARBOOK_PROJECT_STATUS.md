@@ -51,10 +51,26 @@ Updated: 2026-11-29 (America/Sao_Paulo). Read this file before continuing; do no
 
 Single user: remove family area and individual login; no Firebase or multi-user sync. Keep offline operation and local storage. Preserve existing data during migration, including records with older profile/family references.
 
-Backup: configurable recipient/time (default preference 03:00 local), automatic only when state changes, complete recovery file preferably encrypted, secure provider authorization without hardcoded passwords, Android-compatible background execution, connectivity retry, success timestamp, manual backup and complete file restoration. Validate data/schema/integrity; prevent duplicate restoration. Add pre-update safety snapshot where technically possible. Recovery must work after loss/replacement/format/uninstall, so recovery credentials cannot depend exclusively on Android Keystore on the lost phone.
+Backup: configurable recipient/time (default preference 06:00 local), automatic only when state changes, complete recovery file preferably encrypted, secure provider authorization without hardcoded passwords, Android-compatible background execution, connectivity retry, success timestamp, manual backup and complete file restoration. Validate data/schema/integrity; prevent duplicate restoration. Add pre-update safety snapshot where technically possible. Recovery must work after loss/replacement/format/uninstall, so recovery credentials cannot depend exclusively on Android Keystore on the lost phone.
 
-Implementation decisions still needed: mail provider/OAuth configuration and a user-controlled recovery passphrase or equivalent. Android background scheduling may run later than the requested time; do not promise exact 03:00 execution. Do not use a chat automation as a substitute for an Android backup worker. Sending mailbox authorization is distinct from individual CarBook login.
+Implementation decisions still needed: mail provider/OAuth configuration and a user-controlled recovery passphrase or equivalent. Android background scheduling may run later than the requested time; do not promise exact 06:00 execution. Do not use a chat automation as a substitute for an Android backup worker. Sending mailbox authorization is distinct from individual CarBook login.
 
 ## REV009 plan (not implemented)
 
 In-app version check, APK download and Android-controlled installation confirmation. Verify published version/package/signature/checksum and preserve identity/data. No automatic silent installation.
+
+## User feedback and scope update — 2026-11-29
+
+- Samsung screenshot shows REV007 running, but an excessive empty band remains between the app navigation and Android navigation bar. Fix before declaring layout validation complete. Investigate native padding plus WebView/CSS safe-area double application; do not remove Android system-bar protection blindly. Data preservation has not yet been explicitly confirmed.
+- Default daily BACKUP time changed by user from 03:00 to 06:00 local. This is the backup schedule, not silent APK updates. Backup is still NOT implemented in installed REV007.
+- Add a detailed vehicle manual/maintenance area for the Brazilian Fox Rock in Rio 2012 1.6. Expose online sources when connected and retain the validated maintenance information locally so it remains available offline. Do not promise permanent availability of a third-party website.
+- User requests oil/filter, engine-air filter, cabin/AC filter, fuel filter, timing belt/tensioner, accessory belt, brake pads/discs/shoes/fluid, ignition, cooling, suspension, tires and all other applicable service items.
+- Each item needs: replacement versus inspection, distance AND time where documented (whichever first), normal/severe-use distinctions, applicability, source/page, last service date/odometer, next due date/odometer and remaining distance/time. Unknown service history must remain unknown, not be treated as a recent service. Inspection must not reset a replacement interval.
+- Wear-based items such as brake pads must not receive invented fixed replacement mileage. Record inspections and replacement criteria separately.
+- Links/remote documentation must open outside the privileged local WebView; never expose CarBookAndroid bridge to external pages.
+
+### Manual research, 2026-11-29
+- Official VW manual portal checked: https://www.vw.com.br/pt/servicos-e-acessorios/servicos-e-produtos/manuais-e-garantia/manuais.html . Fox downloads listed 2015–2022, not 2012. Do not label a newer manual as the 2012 manual.
+- Official Fox 1.6 technical sheet: https://vw-digital-cdn-br.itd.vw.com.br/assets/newsroom-cdn-br-ps/Fox%201.6l.PDF . Dated February 2013; lists oil/revision 10,000 km or 6 months. Corroborating period source, NOT final proof for every 2012 service interval.
+- Located reproduction of VW workshop maintenance document Caixa 4 / Caderno 43.1 / edition 04.2011, with explicit model-year-2012 service sections: https://pdfcoffee.com/fox-2010-manual-de-manutenao-042011-66-pdf-free.html . Third-party hosting and text extraction need verification against original PDF tables before populating definitive app intervals. It covers multiple engines/model years; do not mix their schedules.
+- Research remains in progress; no maintenance database/manual feature has been released. Validate model year/motor applicability and distinguish factory recommendations from optional preventive mechanic recommendations.
