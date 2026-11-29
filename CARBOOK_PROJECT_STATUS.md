@@ -74,3 +74,22 @@ In-app version check, APK download and Android-controlled installation confirmat
 - Official Fox 1.6 technical sheet: https://vw-digital-cdn-br.itd.vw.com.br/assets/newsroom-cdn-br-ps/Fox%201.6l.PDF . Dated February 2013; lists oil/revision 10,000 km or 6 months. Corroborating period source, NOT final proof for every 2012 service interval.
 - Located reproduction of VW workshop maintenance document Caixa 4 / Caderno 43.1 / edition 04.2011, with explicit model-year-2012 service sections: https://pdfcoffee.com/fox-2010-manual-de-manutenao-042011-66-pdf-free.html . Third-party hosting and text extraction need verification against original PDF tables before populating definitive app intervals. It covers multiple engines/model years; do not mix their schedules.
 - Research remains in progress; no maintenance database/manual feature has been released. Validate model year/motor applicability and distinguish factory recommendations from optional preventive mechanic recommendations.
+
+## Research and lifetime ownership costs — 2026-11-29
+
+Completed this stage:
+- Published docs/GUIA_FOX_2012_MANUTENCAO_E_CUSTOS.md with linked sources and clearly provisional model-specific intervals. Research covers the VW workshop document, Novo Fox Clube, firsthand workshop reporting, NGK, Bosch, Continental and Fras-le.
+- Created a downloadable PDF of the same guide for offline consultation. Four pages rendered and visually reviewed. This is supporting documentation, NOT an APK release or enabled notification feature.
+- VW workshop extract identifies model-year-2012 CCRA belt/tensioner candidate 120,000 km/54 months. Preserve source applicability and provisional status; do not import a generic 60,000 km interval from a forum as a factory rule. Manufacturer part guidance is separate from VW schedules.
+- New requirement: reconstruct ownership costs since acquisition, then maintain detailed ongoing tracking.
+- User will provide purchase date, purchase odometer, purchase price/payment terms and recalled expenses. No personal historical totals have been calculated or inserted.
+- Record proven/informed/estimated cost provenance, date precision, estimate bounds and assumptions. Purchase versus operating cost separate. Avoid counting financed principal twice and replacing estimates with actuals twice.
+- Estimated expense history must NEVER imply that a safety-critical service was actually performed or reset maintenance due dates.
+- Calculate cost/km only with valid purchase/current odometers and same cost/date scope. Historical fuel estimate requires distance, consumption, fuel and period price assumptions.
+- Do not commit personal receipts, financial history or app backups to this public repo.
+
+Remaining:
+- Validate original maintenance tables and exact engine/year applicability before definitive automatic alerts.
+- Integrate an offline maintenance guide and safe online source links into the APK; Android notifications and schedule still unimplemented.
+- Correct bottom spacing; preserve data; complete private CI signing setup and validate a signed release.
+- Collect purchase inputs and historical costs; reconstruct estimates transparently. Backup default remains 06:00 local.
