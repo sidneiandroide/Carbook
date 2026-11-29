@@ -6,6 +6,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.webkit.*;
 import android.view.View;
+import android.view.WindowInsets;
+import android.os.Build;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -49,12 +52,24 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new BackupBridge(), "CarBookAndroid");
-        web.setOnApplyWindowInsetsListener((view, insets) -> {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xff111216);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        getWindow().getDecorView().setSystemUiVisibility(0);
+        if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets safe = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                return WindowInsets.CONSUMED;
+            }
             view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                 insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             return insets.consumeSystemWindowInsets();
         });
-        setContentView(web);
+        setContentView(root);
+        root.requestApplyInsets();
         web.loadUrl(APP_URL);
     }
 
