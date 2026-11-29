@@ -6,7 +6,7 @@ android {
         applicationId 'br.carbook.app'
         minSdk 26
         targetSdk 35
-        versionCode (System.getenv('CARBOOK_VERSION_CODE') ?: '6').toInteger()
+        versionCode = (System.getenv('CARBOOK_VERSION_CODE') ?: '6').toInteger()
         versionName '0.0.6'
         testInstrumentationRunner 'br.carbook.app.SmokeInstrumentation'
     }
