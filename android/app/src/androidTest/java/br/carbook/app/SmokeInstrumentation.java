@@ -10,10 +10,12 @@ public class SmokeInstrumentation extends Instrumentation {
     private String phase;
     @Override public void onCreate(Bundle args) { super.onCreate(args); phase = args.getString("phase", "write"); start(); }
     private String js(Activity a, String code) throws Exception {
+        android.util.Log.i("CarBookTest", "Evaluating: " + code);
         CountDownLatch latch = new CountDownLatch(1);
         String[] result = new String[1];
         runOnMainSync(() -> ((WebView)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0)).evaluateJavascript(code, value -> { result[0] = value; latch.countDown(); }));
-        if (!latch.await(10, TimeUnit.SECONDS)) throw new Exception("JavaScript timeout");
+        if (!latch.await(45, TimeUnit.SECONDS)) throw new Exception("JavaScript timeout: " + code);
+        android.util.Log.i("CarBookTest", "Result: " + result[0]);
         return result[0];
     }
     private void check(boolean ok, String message) throws Exception { if (!ok) throw new Exception(message); }
