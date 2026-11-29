@@ -9,11 +9,22 @@ import java.util.concurrent.*;
 public class SmokeInstrumentation extends Instrumentation {
     private String phase;
     @Override public void onCreate(Bundle args) { super.onCreate(args); phase = args.getString("phase", "write"); start(); }
+    private WebView findWebView(android.view.View v) {
+        if (v instanceof WebView) return (WebView)v;
+        if (v instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup)v;
+            for (int i=0; i<group.getChildCount(); i++) {
+                WebView found = findWebView(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
     private String js(Activity a, String code) throws Exception {
         android.util.Log.i("CarBookTest", "Evaluating: " + code);
         CountDownLatch latch = new CountDownLatch(1);
         String[] result = new String[1];
-        runOnMainSync(() -> ((WebView)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0)).evaluateJavascript(code, value -> { result[0] = value; latch.countDown(); }));
+        runOnMainSync(() -> findWebView(a.findViewById(android.R.id.content)).evaluateJavascript(code, value -> { result[0] = value; latch.countDown(); }));
         if (!latch.await(45, TimeUnit.SECONDS)) throw new Exception("JavaScript timeout: " + code);
         android.util.Log.i("CarBookTest", "Result: " + result[0]);
         return result[0];
