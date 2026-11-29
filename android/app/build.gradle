@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+    namespace 'br.carbook.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'br.carbook.app'
+        minSdk 26
+        targetSdk 35
+        versionCode (System.getenv('CARBOOK_VERSION_CODE') ?: '6').toInteger()
+        versionName '0.0.6'
+        testInstrumentationRunner 'br.carbook.app.SmokeInstrumentation'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

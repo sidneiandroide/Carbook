@@ -1,0 +1,7 @@
+.gradle/
+**/build/
+android/app/src/main/assets/
+*.apk
+*.p12
+*.jks
+local.properties
