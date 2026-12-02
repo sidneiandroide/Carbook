@@ -36,7 +36,7 @@ const path=require('node:path');
  assert.equal(await page.evaluate(()=>{let s=JSON.parse(JSON.stringify(state));s.records.push(s.records[0]);try{validateState(s);return false}catch{return true}}),true);
  page.on('dialog',dialog=>dialog.accept());
  await page.evaluate(()=>go(5));
- for(let i=0;i<2;i++) {await page.locator('input[accept=".carbook,.json,application/json,application/octet-stream"]').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(valid)});await page.waitForFunction(()=>state.records.length===2);}
+ for(let i=0;i<2;i++) {const restored=page.waitForEvent('dialog',{predicate:d=>d.message().startsWith('Dados restaurados')});await page.locator('input[accept=".carbook,.json,application/json,application/octet-stream"]').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(valid)});await restored;}
  assert.deepEqual(await page.evaluate(()=>[state.records.length,state.expenses.length,state.km]),[2,1,190338]);
  await page.evaluate(()=>go(0));await page.screenshot({path:process.env.SCREENSHOT||'/tmp/carbook-rev008.png'});
  assert.deepEqual(errors,[]);console.log('PASS: legacy migration, offline navigation, layout, alerts, calendar boundaries, costs, editing, duplicate validation and idempotent restore');

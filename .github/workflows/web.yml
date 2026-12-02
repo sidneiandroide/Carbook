@@ -1,0 +1,33 @@
+name: CarBook offline interface tests
+on:
+  push:
+    paths: ['CarBook_REV006.html', 'web/**', 'tools/prepare_assets.py', 'tools/tests/**', '.github/workflows/web.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare offline application
+        run: python3 tools/prepare_assets.py
+      - name: Install browser test runtime
+        run: |
+          npm install --prefix /tmp/carbook-tests playwright@1.51.1
+          /tmp/carbook-tests/node_modules/.bin/playwright install --with-deps chromium
+      - name: Test migration, maintenance, costs and restore
+        env:
+          NODE_PATH: /tmp/carbook-tests/node_modules
+          SCREENSHOT: /tmp/carbook-rev008.png
+        run: node tools/tests/web.test.cjs
+      - name: Save tested interface preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: REV008-interface-preview
+          path: /tmp/carbook-rev008.png
+          if-no-files-found: error
