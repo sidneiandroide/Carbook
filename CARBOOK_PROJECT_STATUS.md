@@ -2,9 +2,9 @@
 
 Updated: 2026-12-01 (America/Sao_Paulo). Resume this milestone; do not restart.
 
-## REV008 implementation checkpoint — validation in progress
+## REV008 delivered — signed local release, CI signing pending
 
-- REV008 source implemented on top of the existing app; NOT YET delivered or fully validated at this checkpoint.
+- REV008 built and signed with the existing permanent key. APK delivered as CarBook_REV008.apk; 164548 bytes.
 - Package br.carbook.app, local URL/storage keys, permanent signing certificate retained. Version code 8.
 - Added offline maintenance research guide with online links, opt-in km/date rules and due indicators. Provisional engine-specific intervals require confirmation; no fabricated wear replacement deadlines. Estimated costs/inspections do not reset replacement dates.
 - Removed family/profile UI; retained legacy fields during additive migration. No login, Firebase or multi-user synchronization.
@@ -14,8 +14,29 @@ Updated: 2026-12-01 (America/Sao_Paulo). Resume this milestone; do not restart.
 - IMPORTANT: automatic EMAIL delivery is NOT implemented. Sharing opens the chosen email app and requires Send. UI explicitly states this; no success timestamp is fabricated. Local automatic copies do not survive uninstall. Export/email the encrypted file and retain recovery password separately.
 - Email OAuth authorization, connectivity retries and confirmed remote delivery remain pending. Android may defer background work. Notifications outside the app and in-app APK updater also remain pending.
 - CI signing stays mandatory; moved signing after emulator validation so missing Secrets do not prevent tests. No unsigned user artifact is published.
-- Local JS syntax passes. Full JDK 17 installed outside repository to resolve missing jlink in host runtime. Native compile and new browser/native tests pending; do not claim completion until appended results below.
+- Full JDK 17 resolved the host missing-jlink problem; local release/debug/instrumentation builds completed successfully.
 - GitHub private signing Secrets remain unconfirmed. No signing material or recovery passwords are stored in this repo.
+
+## REV008 validation results and exact continuation point
+
+Release SHA-256: `163e9618d7df554068dec3fbf64a58639d394747b4bf50d8cb8445c8a0cd30db`.
+- Release package `br.carbook.app`, versionCode 8 / versionName 0.0.8, minSdk 26, targetSdk 35. Verified v2/v3 signatures, one signer, zip alignment and ZIP integrity. The packaged index.html exactly matches generated source.
+- Compared actual REV006, REV007 and REV008 APK signer fingerprints: all match `ace33ee2a85237065506a5aaa3e7d63734e82d8ee3c3e32fe0c54`.
+- Android run https://github.com/sidneiandroide/Carbook/actions/runs/46785860242: compilation and emulator tests succeeded (`CARBOOK_TEST_OK: write` and `read`). Includes AES-GCM roundtrip, rejection of wrong password and tampering, Keystore setup, scheduled-job existence and skipping unchanged state, plus navigation/forms/image/portrait/persistence.
+- That overall run is RED because the later mandatory signing step reports missing CARBOOK_KEYSTORE_BASE64. No unsigned APK was published. The user APK was signed locally using the same existing private key.
+- Browser run https://github.com/sidneiandroide/Carbook/actions/runs/46786007496 passed: legacy migration, offline navigation, bottom-menu placement, guide search, rule creation, km/time expiry, leap/month boundaries, estimates and inspections not resetting replacement deadlines, costs by acquisition period, editing estimates, duplicate-ID rejection and restoring the same backup twice without duplicated records.
+- Browser screenshot visually inspected at 384 x 780: original vehicle image/3D icons preserved, all nine system tiles visible, no band below the app menu. This is not a physical Samsung system-bar screenshot.
+- Syntax checks passed for bundled JavaScript and signing shell; git diff whitespace check passed.
+
+Limitations / next steps:
+1. Ask user to install REV008 OVER the existing app (never uninstall/clear data), after exporting the current manual JSON backup. Confirm Samsung geometry, old records and manual export/restore. Emulator replacement test uses debug APKs; a signed REV006 -> REV008 installation on a physical Samsung has not been executed here.
+2. Configure GitHub Secrets through authenticated Work browser. Browser currently signed out; repository integration cannot manage Secrets. Existing local key is preserved privately. Do not regenerate it. Re-run signed CI after configuration.
+3. Automatic remote email backup remains unimplemented. Choose/configure mail-provider OAuth, authorize sending, add network retry and verified delivery timestamp, and test real restore on another device. Never present local-only copies as protection against uninstall/loss.
+4. Add Android maintenance notifications and REV009 updater after the above. Current due indicators appear inside the app only; odometer is manual.
+5. Validate exact motor/year factory tables before adopting definitive intervals. Offline content is a researched guide, not a bundled official 2012 owner's-manual PDF.
+6. User can enter acquisition date/km/price and historical expenses in REV008. Estimate ranges/date precision per expense and monthly analytics remain future enhancements; no unknown costs were invented.
+
+Source implementation: `21661b0feb11f2b46ee0a9c6797abd834c95dac1`; browser test update: `8815e9b8be668268a06a51de10d3663b6d9ba125`. Subsequent documentation-only commits do not change APK bytes.
 
 ## Previous milestone record (historical)
 
