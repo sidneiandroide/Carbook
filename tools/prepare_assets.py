@@ -1,7 +1,7 @@
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 source = (root / 'CarBook_REV006.html').read_text()
-source = source.replace('REV006', 'REV008')
+source = source.replace('REV006', 'REV009')
 needle = 'function backup(){'
 assert source.count(needle) == 1
 source = source.replace(needle, needle + "if(window.CarBookAndroid){CarBookAndroid.exportBackup(JSON.stringify(state,null,2));return;}")
@@ -15,11 +15,19 @@ assert source.count(old_save) == 1
 source = source.replace(old_save, new_save)
 assets = root / 'android/app/src/main/assets' 
 assets.mkdir(parents=True, exist_ok=True)
-(assets / 'index.html').write_text(source)
-
 # Additive REV008 UI, bundled with no network dependency.
-source = source.replace('</style>', (root / 'web/rev008.css').read_text() + '</style>')
+source = source.replace('</style>', (root / 'web/rev008.css').read_text() + (root / 'web/rev009.css').read_text() + '</style>')
 addon = (root / 'web/maintenance.js').read_text() + '\n' + (root / 'web/rev008.js').read_text()
+addon += '\n' + (root / 'web/fipe-history.js').read_text() + '\n' + (root / 'web/rev009.js').read_text()
+import os, json, base64
+profile_path = os.environ.get('CARBOOK_PRIVATE_PROFILE')
+profile = json.loads(Path(profile_path).read_text()) if profile_path else {}
+addon = 'const PERSONAL_PRESET=' + json.dumps(profile, ensure_ascii=True).replace('<', '\\u003c') + ';\n' + addon
+photo_path = os.environ.get('CARBOOK_GARAGE_PHOTO')
+addon = 'const HAS_NEW_GARAGE9=' + str(bool(photo_path)).lower() + ';\n' + addon
+if photo_path:
+    photo = base64.b64encode(Path(photo_path).read_bytes()).decode()
+    source = source.replace('state.photo||car', "state.photo||'data:image/png;base64," + photo + "'")
 assert source.count('render();</script>') == 1
 source = source.replace('render();</script>', addon + '\nrender();</script>')
 (assets / 'index.html').write_text(source)

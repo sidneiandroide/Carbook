@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private UpdateManager updates;
     private ValueCallback<Uri[]> pendingFiles;
     private String pendingBackup;
     private static final int PICK_FILE = 42, SAVE_BACKUP = 43;
@@ -22,13 +23,14 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
-        // Capture existing private data before any REV008 migration writes.
-        if (getSharedPreferences("carbook-data",0).getInt("snapshotVersion",0)<8) {
-            if (BackupStore.snapshot(this,"before-rev008")) getSharedPreferences("carbook-data",0).edit().putInt("snapshotVersion",8).commit();
+        // Capture existing private data before any REV009 migration writes.
+        if (getSharedPreferences("carbook-data",0).getInt("snapshotVersion",0)<9) {
+            if (BackupStore.snapshot(this,"before-rev009")) getSharedPreferences("carbook-data",0).edit().putInt("snapshotVersion",9).commit();
         }
         if (getSystemService(android.app.job.JobScheduler.class).getPendingJob(BackupStore.JOB_ID)==null) BackupStore.schedule(this);
         if (saved != null) pendingBackup = saved.getString("pendingBackup");
         web = new WebView(this);
+        updates=new UpdateManager(this, result->runOnUiThread(()->{if(web!=null)web.evaluateJavascript("updateResult9("+org.json.JSONObject.quote(result.toString())+")",null);}));
         web.setBackgroundColor(0xff111216);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -88,6 +90,8 @@ public class MainActivity extends Activity {
     }
 
     public class BackupBridge {
+        @JavascriptInterface public void checkUpdate(){updates.check();}
+        @JavascriptInterface public void installUpdate(){updates.install();}
         @JavascriptInterface public void openSource(String url) {
             if (url == null || url.length()>2048) return;
             Uri uri=Uri.parse(url);if (!"https".equals(uri.getScheme())) return;

@@ -1,3 +1,7 @@
+# REV009 work — 2026-12-02
+
+Implementation is complete for garage, purchase/service linkage, financial charts and attributed FIPE snapshot. Browser regression and REV009 accounting tests passed. Native compilation/signing and CI validation in progress. Automatic email is pending provider OAuth setup (user confirmed no client configured). Update checker implemented; real Release installation not yet tested. See docs/REV009.md. Personal financial/email defaults are injected from an external private file, not committed.
+
 # CarBook — project status
 
 Updated: 2026-12-01 (America/Sao_Paulo). Resume this milestone; do not restart.

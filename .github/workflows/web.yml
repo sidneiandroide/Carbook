@@ -24,10 +24,15 @@ jobs:
         env:
           NODE_PATH: /tmp/carbook-tests/node_modules
           SCREENSHOT: /tmp/carbook-rev008.png
-        run: node tools/tests/web.test.cjs
+        run: |
+          node tools/tests/web.test.cjs
+          node tools/tests/rev009.test.cjs
       - name: Save tested interface preview
         uses: actions/upload-artifact@v4
         with:
-          name: REV008-interface-preview
-          path: /tmp/carbook-rev008.png
+          name: REV009-interface-preview
+          path: |
+            /tmp/carbook-rev008.png
+            /tmp/carbook-rev009.png
+            /tmp/carbook-rev009-costs.png
           if-no-files-found: error

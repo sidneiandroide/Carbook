@@ -9,3 +9,6 @@ local.properties
 *.idsig
 *store-password*
 *Assinatura_Permanente_PRIVADO*
+
+web/assets/fox-rock-in-rio.png
+private-profile*.json
