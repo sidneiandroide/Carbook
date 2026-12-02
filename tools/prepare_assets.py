@@ -27,7 +27,10 @@ photo_path = os.environ.get('CARBOOK_GARAGE_PHOTO')
 addon = 'const HAS_NEW_GARAGE9=' + str(bool(photo_path)).lower() + ';\n' + addon
 if photo_path:
     photo = base64.b64encode(Path(photo_path).read_bytes()).decode()
+    addon = 'const NEW_GARAGE9=' + json.dumps('data:image/png;base64,' + photo) + ';\n' + addon
     source = source.replace('state.photo||car', "state.photo||'data:image/png;base64," + photo + "'")
+if not photo_path:
+    addon = 'const NEW_GARAGE9=null;\n' + addon
 assert source.count('render();</script>') == 1
 source = source.replace('render();</script>', addon + '\nrender();</script>')
 (assets / 'index.html').write_text(source)

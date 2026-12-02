@@ -1,6 +1,21 @@
-# REV009 work — 2026-12-02
+# REV009 delivered — 2026-12-02
 
-Implementation is complete for garage, purchase/service linkage, financial charts and attributed FIPE snapshot. Browser regression and REV009 accounting tests passed. Native compilation/signing and CI validation in progress. Automatic email is pending provider OAuth setup (user confirmed no client configured). Update checker implemented; real Release installation not yet tested. See docs/REV009.md. Personal financial/email defaults are injected from an external private file, not committed.
+- Final private APK: CarBook_REV009.apk, 389828 bytes; SHA-256 `1140dbd5c4c984cb80080e55ec87e5fd2134e28fb3878606bb8c7ddebd3b8baf`.
+- Package br.carbook.app, versionCode 9/versionName 0.0.9. Permanent signer SHA-256 `ace33ee2a85237065506a5aaa3e7d63734e82d8ee3c3e1c31ebb4c3e32fe0c54`, v2/v3 verified; ZIP integrity/alignment and packaged source equality verified.
+- Garage photo, private acquisition/payment-plan defaults and initial purchase list are included in the private APK. They are injected with CARBOOK_GARAGE_PHOTO / CARBOOK_PRIVATE_PROFILE, kept outside public source and CI. Photo now becomes part of saved state and encrypted backups; previous custom photo retained. Never publish private build inputs, personalized APK, recovery data or receipts in public Releases.
+- Purchases/installed linkage, grouped services with workshop/labor/receipt photos, monthly/annual costs, estimated/informed provenance, separate acquisition/financing and attributed 173-month FIPE reference snapshot implemented. See docs/REV009.md.
+- Local release, debug and instrumentation compile succeeded with full JDK 17. Release lint passed. Two browser suites passed with both migration and purchase/service accounting, edit/delete/no-double-count, persistence and mobile layout. Extra private-build tests passed for receipt compression/restoration twice, financing excluded from use, preset totals and FIPE sequence continuity.
+- GitHub source 1abc62b9ab1528b6d1e9cb74234bad89d69e49fe: browser run 46845763798 PASSED. Android run 46845763711 compiled and PASSED emulator navigation/forms/portrait/storage replacement and encrypted backup tests. Signing step failed; private GitHub signing Secrets remain unavailable. No unsigned artifact was published. Delivery was signed locally with the preserved permanent key. Final photo-in-backup adjustment was browser-tested locally; native Java is unchanged from that emulator run.
+- Automatic email is NOT connected. User confirmed no Google OAuth client configured. Existing encrypted scheduled LOCAL copies (06:00, Android may defer) and manual sharing/export remain supported. No remote-send success is claimed.
+- Update checker is implemented against GitHub Releases with SHA-256/package/version/certificate checks and Android installation confirmation. No public Release currently supplies the channel; an end-to-end future Release installation remains untested. Do not publish personalized builds to enable it.
+- Physical Samsung upgrade has not been performed here. User should export external backup, install over existing app, and confirm records/layout. Never uninstall/clear data.
+
+## Continuation
+
+1. Confirm physical-device update and existing records. Preserve package, local origin, both storage mirrors and permanent signer.
+2. Provider OAuth configuration/authorization and verified external email backup/recovery are still required for automatic email.
+3. Configure private GitHub signing Secrets to enable signed public-generic CI; source/default assets must remain separate from personalized data. Subsequent build should retain the photo saved in state.
+4. Confirm model year/version before FIPE comparison. Series source is independent fipeX, not officially verified; no invented gaps or forecasts.
 
 # CarBook — project status
 

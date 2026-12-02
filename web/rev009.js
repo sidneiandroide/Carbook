@@ -4,7 +4,7 @@ migrate=function(s){migrate8(s);s.schemaVersion=9;s.purchases??=[];s.services??=
 migrate(state);
 if(!state.rev009PresetApplied){
  const p=PERSONAL_PRESET;
- if(HAS_NEW_GARAGE9&&state.photo){state.previousGaragePhoto=state.photo;delete state.photo;}
+ if(HAS_NEW_GARAGE9){if(state.photo)state.previousGaragePhoto=state.photo;state.photo=NEW_GARAGE9;}
  if(p.km)state.km=Math.max(state.km,p.km);
  if(p.ownership)for(const [k,v] of Object.entries(p.ownership))if(state.ownership[k]==null||state.ownership[k]==='')state.ownership[k]=v;
  if(p.recipient&&!state.backup.recipient)state.backup.recipient=p.recipient;
