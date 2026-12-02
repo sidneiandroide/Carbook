@@ -1,5 +1,24 @@
 # CarBook — project status
 
+Updated: 2026-12-01 (America/Sao_Paulo). Resume this milestone; do not restart.
+
+## REV008 implementation checkpoint — validation in progress
+
+- REV008 source implemented on top of the existing app; NOT YET delivered or fully validated at this checkpoint.
+- Package br.carbook.app, local URL/storage keys, permanent signing certificate retained. Version code 8.
+- Added offline maintenance research guide with online links, opt-in km/date rules and due indicators. Provisional engine-specific intervals require confirmation; no fabricated wear replacement deadlines. Estimated costs/inspections do not reset replacement dates.
+- Removed family/profile UI; retained legacy fields during additive migration. No login, Firebase or multi-user synchronization.
+- Added acquisition details, expense history, explicit estimated/informed/confirmed provenance, fuel estimation, editable service records and category totals. No historical financial amounts invented.
+- Corrected duplicate system-bar inset handling and compacted portrait layout while retaining original car image and 3D assets.
+- Implemented password-encrypted full backup (PBKDF2-HMAC-SHA256 + AES-GCM), Android Keystore protection for the locally stored recovery password, configurable local daily JobScheduler default 06:00, skip unchanged state, native pre-update/pre-restore safety snapshots and validated replacement restore.
+- IMPORTANT: automatic EMAIL delivery is NOT implemented. Sharing opens the chosen email app and requires Send. UI explicitly states this; no success timestamp is fabricated. Local automatic copies do not survive uninstall. Export/email the encrypted file and retain recovery password separately.
+- Email OAuth authorization, connectivity retries and confirmed remote delivery remain pending. Android may defer background work. Notifications outside the app and in-app APK updater also remain pending.
+- CI signing stays mandatory; moved signing after emulator validation so missing Secrets do not prevent tests. No unsigned user artifact is published.
+- Local JS syntax passes. Full JDK 17 installed outside repository to resolve missing jlink in host runtime. Native compile and new browser/native tests pending; do not claim completion until appended results below.
+- GitHub private signing Secrets remain unconfirmed. No signing material or recovery passwords are stored in this repo.
+
+## Previous milestone record (historical)
+
 Updated: 2026-11-29 (America/Sao_Paulo). Read this file before continuing; do not restart the project.
 
 ## Current milestone: REV007 signing

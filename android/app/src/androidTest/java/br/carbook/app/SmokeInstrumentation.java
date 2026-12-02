@@ -43,6 +43,22 @@ public class SmokeInstrumentation extends Instrumentation {
             check(a.getRequestedOrientation()==1, "Portrait not configured");
             check("true".equals(js(a, "typeof CarBookAndroid.exportBackup === 'function'")), "Backup bridge missing");
             if ("write".equals(phase)) {
+                String original="{\"name\":\"Teste de recuperação ç\",\"records\":[]}";
+                String encrypted=BackupStore.encrypt(original,"test-only-recovery-phrase");
+                check(original.equals(BackupStore.decrypt(encrypted,"test-only-recovery-phrase")),"Encryption roundtrip failed");
+                boolean rejected=false;
+                try{BackupStore.decrypt(encrypted,"wrong-recovery-password");}catch(Exception expected){rejected=true;}
+                check(rejected,"Wrong password accepted");
+                org.json.JSONObject damaged=new org.json.JSONObject(encrypted);
+                byte[] cipher=android.util.Base64.decode(damaged.getString("data"),android.util.Base64.DEFAULT);cipher[0]^=1;
+                damaged.put("data",android.util.Base64.encodeToString(cipher,android.util.Base64.NO_WRAP));rejected=false;
+                try{BackupStore.decrypt(damaged.toString(),"test-only-recovery-phrase");}catch(Exception expected){rejected=true;}
+                check(rejected,"Tampered backup accepted");
+                check("ok".equals(BackupStore.configure(getTargetContext(),"test-only-recovery-phrase","06:00")),"Keystore setup failed");
+                check(getTargetContext().getSystemService(android.app.job.JobScheduler.class).getPendingJob(BackupStore.JOB_ID)!=null,"Backup job missing");
+                String first=BackupStore.backup(getTargetContext(),true);
+                check(first!=null&&BackupStore.backup(getTargetContext(),false)==null,"Unchanged state not skipped");
+
                 check("true".equals(js(a,"(()=>{for(let p=0;p<6;p++){go(p);if(!app.innerHTML)return false}go(0);return document.querySelectorAll('.tile').length===9})()")), "Navigation failed");
                 check("true".equals(js(a,"(()=>{editKm();let f=dlg.querySelector('form');f.k.value='190123';f.requestSubmit();return state.km===190123&&!dlg.open})()")),"Odometer save failed");
                 check("true".equals(js(a,"(()=>{record(2,2);let f=document.querySelector('#rf');f.elements.cost.value='345.67';f.elements.note.value='APK update test';f.requestSubmit();return state.records.at(-1).cost===345.67})()")),"Service save failed");

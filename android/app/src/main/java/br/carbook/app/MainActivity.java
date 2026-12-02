@@ -22,6 +22,11 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
+        // Capture existing private data before any REV008 migration writes.
+        if (getSharedPreferences("carbook-data",0).getInt("snapshotVersion",0)<8) {
+            if (BackupStore.snapshot(this,"before-rev008")) getSharedPreferences("carbook-data",0).edit().putInt("snapshotVersion",8).commit();
+        }
+        if (getSystemService(android.app.job.JobScheduler.class).getPendingJob(BackupStore.JOB_ID)==null) BackupStore.schedule(this);
         if (saved != null) pendingBackup = saved.getString("pendingBackup");
         web = new WebView(this);
         web.setBackgroundColor(0xff111216);
@@ -42,7 +47,7 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
-                android.util.Log.i("CarBookTest", "WebView console: " + message.message() + " line " + message.lineNumber());
+                if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) android.util.Log.i("CarBookTest", "WebView console line " + message.lineNumber());
                 return true;
             }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
@@ -69,11 +74,13 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets safe = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
-                return insets;
+                return new WindowInsets.Builder(insets)
+                    .setInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime(), android.graphics.Insets.NONE)
+                    .setInsetsIgnoringVisibility(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout(), android.graphics.Insets.NONE).build();
             }
             view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                 insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
-            return insets;
+            return insets.replaceSystemWindowInsets(0,0,0,0);
         });
         setContentView(root);
         root.requestApplyInsets();
@@ -81,6 +88,36 @@ public class MainActivity extends Activity {
     }
 
     public class BackupBridge {
+        @JavascriptInterface public void openSource(String url) {
+            if (url == null || url.length()>2048) return;
+            Uri uri=Uri.parse(url);if (!"https".equals(uri.getScheme())) return;
+            runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,uri));}catch(Exception e){Toast.makeText(MainActivity.this,"Navegador indisponível.",Toast.LENGTH_LONG).show();}});
+        }
+        @JavascriptInterface public String configureBackup(String pass,String time) {return BackupStore.configure(MainActivity.this,pass,time);}
+        @JavascriptInterface public String backupStatus() {return BackupStore.status(MainActivity.this);}
+        @JavascriptInterface public boolean safetySnapshot() {return BackupStore.snapshot(MainActivity.this,"before-restore");}
+        @JavascriptInterface public String decryptBackup(String text,String pass) {
+            try { return new org.json.JSONObject().put("ok",true).put("data",BackupStore.decrypt(text,pass)).toString(); }
+            catch(Exception e) { return "{\"ok\":false}"; }
+        }
+        @JavascriptInterface public void encryptedBackup(boolean email,String recipient) {
+            new Thread(()->{try{
+                String data=BackupStore.backup(MainActivity.this,true);
+                if(email){
+                    BackupStore.atomic(new java.io.File(getCacheDir(),"shared/CarBook_backup.carbook"),data);
+                    Uri uri=Uri.parse("content://br.carbook.app.backup/CarBook_backup.carbook");
+                    runOnUiThread(()->{try{
+                        Intent send=new Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM,uri)
+                            .putExtra(Intent.EXTRA_SUBJECT,"CarBook - backup criptografado")
+                            .putExtra(Intent.EXTRA_TEXT,"Backup completo do CarBook. Guarde a senha de recuperação separadamente.")
+                            .putExtra(Intent.EXTRA_EMAIL,new String[]{recipient}).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        send.setClipData(android.content.ClipData.newRawUri("CarBook backup",uri));
+                        startActivity(Intent.createChooser(send,"Enviar backup - confirme no aplicativo escolhido"));
+                    }catch(Exception e){Toast.makeText(MainActivity.this,"Não foi possível abrir o compartilhamento.",Toast.LENGTH_LONG).show();}});
+                }else runOnUiThread(()->exportDocument(data,"CarBook_backup.carbook"));
+            }catch(Exception e){runOnUiThread(()->Toast.makeText(MainActivity.this,"Configure a senha em Ajustes antes de exportar.",Toast.LENGTH_LONG).show());}}).start();
+        }
+
         @JavascriptInterface public String loadState() {
             return getSharedPreferences("carbook-data", MODE_PRIVATE).getString("motorlife001", "");
         }
@@ -92,16 +129,15 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void exportBackup(String json) {
             if (json == null || json.length() > 8 * 1024 * 1024) return;
-            runOnUiThread(() -> {
-                if (pendingBackup != null) return;
-                pendingBackup = json;
-                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
-                    .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
-                    .putExtra(Intent.EXTRA_TITLE, "CarBook_backup.json");
-                try { startActivityForResult(intent, SAVE_BACKUP); }
-                catch (Exception e) { pendingBackup = null; Toast.makeText(MainActivity.this, "Não foi possível salvar o backup.", Toast.LENGTH_LONG).show(); }
-            });
+            runOnUiThread(()->exportDocument(json,"CarBook_backup.json"));
         }
+    }
+    private void exportDocument(String data,String filename) {
+        if(pendingBackup!=null)return;
+        pendingBackup=data;
+        Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+          .setType(filename.endsWith(".json")?"application/json":"application/octet-stream").putExtra(Intent.EXTRA_TITLE,filename);
+        try{startActivityForResult(intent,SAVE_BACKUP);}catch(Exception e){pendingBackup=null;Toast.makeText(this,"Não foi possível salvar o backup.",Toast.LENGTH_LONG).show();}
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
@@ -115,6 +151,7 @@ public class MainActivity extends Activity {
                 try (OutputStream out = getContentResolver().openOutputStream(data.getData(), "wt")) {
                     if (out == null) throw new java.io.IOException("No output stream");
                     out.write(pendingBackup.getBytes(StandardCharsets.UTF_8));
+                    BackupStore.prefs(this).edit().putLong("lastExport",System.currentTimeMillis()).apply();
                     Toast.makeText(this, "Backup salvo.", Toast.LENGTH_SHORT).show();
                 } catch (Exception e) { Toast.makeText(this, "Não foi possível salvar o backup.", Toast.LENGTH_LONG).show(); }
             }
