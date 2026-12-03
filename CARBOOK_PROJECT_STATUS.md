@@ -1,6 +1,16 @@
-# REV010 — 2026-12-03
+# REV010 delivered — 2026-12-03
 
-Lifetime estimate, annual IPVA/insurance reconstruction, per-year overrides/deduplication and effective early-settlement accounting implemented. See docs/REV010.md. Local browser tests passed for legacy behavior and REV010. Native build/signature/CI validation in progress. Private new insurance/settlement defaults remain outside source, injected only into the personalized APK.
+- Final private APK: CarBook_REV010.apk, 393924 bytes; SHA-256 `513ab4a010f7a9617c8324e21af0caaf1015570f2f61aeea0d18f59054e45c6e`.
+- Package br.carbook.app, versionCode 10/versionName 0.0.10. Signed locally using the permanent key; v2/v3 signature, single expected signer, ZIP integrity/alignment and packaged source equality verified.
+- Added lifetime partial total, annual IPVA/insurance reconstruction, per-year replacement/provenance/exclusion and effective early-settlement accounting. Original contract total is never assumed to have been paid. See docs/REV010.md for methods and limitations.
+- New private insurance/settlement defaults injected only through CARBOOK_PRIVATE_PROFILE. Profile/photo/signing material/personalized APK remain excluded from public repository and artifacts.
+- Local release/debug/instrumentation compilation and release lint passed. Legacy, REV009 and REV010 browser suites passed with personalized and generic builds. Browser migration using the ACTUAL REV009 packaged HTML retained a user-added service, odometer, custom fields and the same photo while applying the new financial settings. No physical Samsung upgrade test was performed here.
+- GitHub implementation commit: 4a92ab5af826785e195a00820e38f82e87698608. Browser CI 47073426320 PASSED all three suites. Android CI 47073426450 compiled and PASSED emulator navigation/forms/portrait, encrypted backup and storage-replacement tests (CARBOOK_TEST_OK write/read). Overall CI is red solely because mandatory signing reports missing CARBOOK_KEYSTORE_BASE64; no unsigned artifact was published. Private CI signing Secrets remain unavailable; local signed APK is the delivered artifact, never an unsigned CI build.
+- External email OAuth and public-generic update Release channel remain pending, as in REV009. User should export external backup, then install OVER the existing app; never uninstall/clear data.
+
+## Continuation
+
+Keep the source in GitHub and the personalized APK private. Preserve effective settlement data when changing the original contract. If actual total paid (including early settlement) is supplied later, replace the purchase-price basis; do not add it a second time. Annual existing category entries suppress synthetic estimates, including covered multi-year ranges; partial installments require the user to complete actual entries. Source data remain estimates, not proof of service or tax payment.
 
 # REV009 delivered — 2026-12-02
 
