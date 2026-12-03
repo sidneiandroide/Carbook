@@ -28,7 +28,7 @@ jobs:
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           gradle -p android :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk CarBook_REV010-unsigned.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk CarBook_REV011-unsigned.apk
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -46,12 +46,12 @@ jobs:
         env:
           CARBOOK_KEYSTORE_BASE64: ${{ secrets.CARBOOK_KEYSTORE_BASE64 }}
           CARBOOK_STORE_PASSWORD: ${{ secrets.CARBOOK_STORE_PASSWORD }}
-        run: bash tools/sign_release.sh CarBook_REV010-unsigned.apk CarBook_REV010.apk
+        run: bash tools/sign_release.sh CarBook_REV011-unsigned.apk CarBook_REV011.apk
       - name: Publish verified signed APK only
         uses: actions/upload-artifact@v4
         with:
-          name: CarBook_REV010-signed
+          name: CarBook_REV011-signed
           path: |
-            CarBook_REV010.apk
-            CarBook_REV010.apk.sha256
+            CarBook_REV011.apk
+            CarBook_REV011.apk.sha256
           if-no-files-found: error

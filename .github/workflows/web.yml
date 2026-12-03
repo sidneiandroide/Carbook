@@ -28,10 +28,11 @@ jobs:
           node tools/tests/web.test.cjs
           node tools/tests/rev009.test.cjs
           node tools/tests/rev010.test.cjs
+          node tools/tests/rev011.test.cjs
       - name: Save tested interface preview
         uses: actions/upload-artifact@v4
         with:
-          name: REV010-interface-preview
+          name: REV011-interface-preview
           path: |
             /tmp/carbook-rev008.png
             /tmp/carbook-rev009.png

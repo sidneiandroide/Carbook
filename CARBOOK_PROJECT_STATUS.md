@@ -1,3 +1,12 @@
+# REV011 delivered — 2026-12-03
+
+- Main total now includes financing through an explicitly labeled original-contract scenario while effective early-settlement outlay is unknown; an entered effective total replaces that scenario. No acquisition or interest double counting.
+- Added ANP/SP monthly gasoline reconstruction, editable liters/range/odometer/date, annual breakdown, explicit source gaps and existing-expense month/range suppression. Used-car FIPE reference is clearly distinguished from zero-kilometer purchase; exact official August 2012 zero-kilometer quotation remains unverified. See docs/REV011.md.
+- Private defaults/photo stay outside public source. Schema/versionCode 11, package/origin/key unchanged; pre-migration snapshot marker advanced.
+- Final private APK: CarBook_REV011.apk, 398020 bytes; SHA-256 `6fb5e9885dfc3dcf435bc5f6949869184dea61f0613bb762315dbe1f98b6d108`. Permanent certificate matches prior releases; v2/v3 signature, single signer, alignment, ZIP integrity and packaged HTML equality verified.
+- Four browser suites passed against both private and generic builds. Migration from ACTUAL REV010 packaged HTML retained photo/odometer/custom data and did not recreate a deleted service. Local release/debug/instrumentation compilation and release lint passed. Lint identified an existing API-27-only navigation-bar resource in the API-26 base theme; it is now correctly scoped to values-v27. No physical Samsung update or new native emulator run was performed locally.
+- Source publication triggers CI; completion is not claimed here. GitHub signing Secrets remain unavailable as in REV010; the delivered APK is signed locally with the permanent key. Export an external backup and install over the existing app, without uninstalling.
+
 # REV010 delivered — 2026-12-03
 
 - Final private APK: CarBook_REV010.apk, 393924 bytes; SHA-256 `513ab4a010f7a9617c8324e21af0caaf1015570f2f61aeea0d18f59054e45c6e`.

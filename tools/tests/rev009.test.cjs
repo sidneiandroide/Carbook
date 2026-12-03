@@ -6,7 +6,7 @@ const path=require('node:path');
  const context=await browser.newContext({viewport:{width:384,height:780},offline:true});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto('file://'+path.resolve(__dirname,'../../android/app/src/main/assets/index.html'));
- assert.equal(await page.evaluate(()=>state.schemaVersion),10);
+ assert.equal(await page.evaluate(()=>state.schemaVersion),11);
  const before=await page.evaluate(()=>state.records.length);
  await page.evaluate(()=>purchaseForm());
  await page.locator('#pf [name=title]').fill('Peça de teste');await page.locator('#pf [name=status]').selectOption('bought');await page.locator('#pf [name=cost]').fill('500');await page.locator('#pf [name=date]').fill('2026-11-28');await page.locator('#pf button.primary').click();
@@ -21,7 +21,7 @@ const path=require('node:path');
  await page.evaluate(()=>purchaseForm(state.purchases.at(-1).id));await page.locator('#pf [name=cost]').fill('600');await page.locator('#pf button.primary').click();
  assert.equal(await page.evaluate(()=>financials().total),base+270);
  assert.equal(await page.evaluate(()=>{const x=JSON.parse(JSON.stringify(state));x.records.at(-1).purchaseId=x.purchases.at(-1).id;try{validateState(x);return false}catch{return true}}),true);
- await page.evaluate(()=>go(3));assert.ok((await page.locator('#app').innerText()).includes('REFERÊNCIA FIPE'));
+ await page.evaluate(()=>go(3));assert.ok((await page.locator('#app').innerText()).includes('VALOR DO CARRO: ZERO × USADO'));
  await page.evaluate(()=>go(6));assert.ok((await page.locator('#app').innerText()).includes('INSTALADO'));
  const saved=await page.evaluate(()=>JSON.stringify(state));await page.reload();assert.equal(await page.evaluate(()=>JSON.stringify(state)),saved);
  for(const width of [360,384,412]){await page.setViewportSize({width,height:780});await page.evaluate(()=>go(0));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.equal(await page.evaluate(()=>document.querySelector('.hero').naturalWidth>0),true);}
