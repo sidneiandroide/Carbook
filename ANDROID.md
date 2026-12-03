@@ -1,4 +1,4 @@
-# CarBook REV009 Android Edition
+# CarBook REV010 Android Edition
 
 Native Android WebView application with the existing REV006 design and embedded assets. Package ID remains `br.carbook.app`, local origin remains `file:///android_asset/index.html`, and storage key remains `motorlife001`. Android saves each change synchronously to private SharedPreferences (carbook-data / motorlife001), keeping localStorage as a compatibility mirror. Native state takes precedence on startup. Never clear app data during updates. Install updates over the existing app, without uninstalling. Browser/HTML data is separate: export JSON in the old HTML and import it in the Android app.
 
@@ -11,3 +11,5 @@ The permanent signing key is privately backed up separately from this public rep
 See [REV008 user guide](docs/REV008.md) and [project status](CARBOOK_PROJECT_STATUS.md) for actual validation and pending work. Automatic email sending is not enabled in REV008; only private local scheduled copies and explicit user-initiated sharing are implemented.
 
 REV009 changes and limitations: see docs/REV009.md. Private build-time personalization uses CARBOOK_PRIVATE_PROFILE and CARBOOK_GARAGE_PHOTO; these files and personalized APKs must not enter public source or Releases.
+
+REV010: lifetime cost estimate, annual IPVA/insurance reconstruction and early-settlement handling; see docs/REV010.md.

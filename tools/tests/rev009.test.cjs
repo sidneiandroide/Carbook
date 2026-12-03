@@ -6,7 +6,7 @@ const path=require('node:path');
  const context=await browser.newContext({viewport:{width:384,height:780},offline:true});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto('file://'+path.resolve(__dirname,'../../android/app/src/main/assets/index.html'));
- assert.equal(await page.evaluate(()=>state.schemaVersion),9);
+ assert.equal(await page.evaluate(()=>state.schemaVersion),10);
  const before=await page.evaluate(()=>state.records.length);
  await page.evaluate(()=>purchaseForm());
  await page.locator('#pf [name=title]').fill('Peça de teste');await page.locator('#pf [name=status]').selectOption('bought');await page.locator('#pf [name=cost]').fill('500');await page.locator('#pf [name=date]').fill('2026-11-28');await page.locator('#pf button.primary').click();

@@ -23,9 +23,9 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
-        // Capture existing private data before any REV009 migration writes.
-        if (getSharedPreferences("carbook-data",0).getInt("snapshotVersion",0)<9) {
-            if (BackupStore.snapshot(this,"before-rev009")) getSharedPreferences("carbook-data",0).edit().putInt("snapshotVersion",9).commit();
+        // Capture existing private data before any REV010 migration writes.
+        if (getSharedPreferences("carbook-data",0).getInt("snapshotVersion",0)<10) {
+            if (BackupStore.snapshot(this,"before-rev010")) getSharedPreferences("carbook-data",0).edit().putInt("snapshotVersion",10).commit();
         }
         if (getSystemService(android.app.job.JobScheduler.class).getPendingJob(BackupStore.JOB_ID)==null) BackupStore.schedule(this);
         if (saved != null) pendingBackup = saved.getString("pendingBackup");

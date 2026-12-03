@@ -7,8 +7,8 @@ android {
         applicationId 'br.carbook.app'
         minSdk 26
         targetSdk 35
-        versionCode = (System.getenv('CARBOOK_VERSION_CODE') ?: '9').toInteger()
-        versionName '0.0.9'
+        versionCode = (System.getenv('CARBOOK_VERSION_CODE') ?: '10').toInteger()
+        versionName '0.0.10'
         testInstrumentationRunner 'br.carbook.app.SmokeInstrumentation'
     }
     buildTypes { release { minifyEnabled false } }

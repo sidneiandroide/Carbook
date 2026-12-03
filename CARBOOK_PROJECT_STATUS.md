@@ -1,3 +1,7 @@
+# REV010 — 2026-12-03
+
+Lifetime estimate, annual IPVA/insurance reconstruction, per-year overrides/deduplication and effective early-settlement accounting implemented. See docs/REV010.md. Local browser tests passed for legacy behavior and REV010. Native build/signature/CI validation in progress. Private new insurance/settlement defaults remain outside source, injected only into the personalized APK.
+
 # REV009 delivered — 2026-12-02
 
 - Final private APK: CarBook_REV009.apk, 389828 bytes; SHA-256 `1140dbd5c4c984cb80080e55ec87e5fd2134e28fb3878606bb8c7ddebd3b8baf`.
